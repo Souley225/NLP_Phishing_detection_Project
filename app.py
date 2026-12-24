@@ -59,22 +59,22 @@ h1 {{font-size:clamp(2.1rem,5vw,3.4rem)!important; line-height:1.02!important;
 h2 {{font-size:1.55rem!important; padding-top:2.4rem!important}}
 .st-key-scan {{background:{INK}; padding:1.4rem 1.5rem 1.5rem}}
 .st-key-scan label p {{color:#fff; font-size:1rem}}
-.st-key-scan input {{font-family:'IBM Plex Mono'; font-size:1.05rem}}
+.st-key-scan input {{font-family:'IBM Plex Mono',monospace; font-size:1.05rem}}
 .st-key-scan button {{background:transparent; color:#fff; border-color:#5D626B}}
 .verdict {{display:grid; grid-template-columns:1fr auto; gap:.4rem 2rem; align-items:end;
   padding:1.4rem 1.5rem; margin-top:-1rem}}
-.verdict h3 {{font:700 clamp(1.7rem,4vw,2.6rem)/1.05 'IBM Plex Sans Condensed'; margin:0;
+.verdict h3 {{font:700 clamp(1.7rem,4vw,2.6rem)/1.05 'IBM Plex Sans Condensed',sans-serif; margin:0;
   padding:0}}
 .verdict p {{margin:.35rem 0 0; font-size:1.05rem}}
-.verdict .risk {{font:700 clamp(2.4rem,6vw,3.8rem)/.9 'IBM Plex Sans Condensed'}}
+.verdict .risk {{font:700 clamp(2.4rem,6vw,3.8rem)/.9 'IBM Plex Sans Condensed',sans-serif}}
 .verdict small {{font-size:.88rem}}
-.link {{font-family:'IBM Plex Mono'; font-size:clamp(1.1rem,3vw,1.7rem); line-height:1.7;
+.link {{font-family:'IBM Plex Mono',monospace; font-size:clamp(1.1rem,3vw,1.7rem); line-height:1.7;
   overflow-wrap:anywhere; margin:0}}
 .link .host {{border-bottom:4px solid {INK}; font-weight:600}}
 .facts {{display:flex; flex-wrap:wrap; gap:1rem 0; border-top:1px solid {INK};
   border-bottom:1px solid {RULE}}}
 .facts div {{flex:1 1 11rem; padding:.8rem 1.2rem .9rem 0}}
-.facts b {{display:block; font:700 2.1rem/1.1 'IBM Plex Sans Condensed'}}
+.facts b {{display:block; font:700 2.1rem/1.1 'IBM Plex Sans Condensed',sans-serif}}
 .facts span {{color:{MUTED}; font-size:.94rem}}
 </style>"""
 
@@ -109,7 +109,7 @@ def show(fig: go.Figure, height: int, **layout: Any) -> None:
     fig.update_layout(
         height=height,
         margin={"l": 0, "r": 10, "t": 10, "b": 0},
-        font={"family": "IBM Plex Sans", "size": 14, "color": INK},
+        font={"family": "IBM Plex Sans, sans-serif", "size": 14, "color": INK},
         separators=",\u202f",
         dragmode=False,
         showlegend=False,

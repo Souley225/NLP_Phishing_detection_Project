@@ -1,420 +1,94 @@
-# PhishGuard : Détection de Phishing par NLP
+# Détection de phishing dans les liens
 
-[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-1.39-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
-[![scikit-learn](https://img.shields.io/badge/scikit--learn-1.5-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
-[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](https://docker.com/)
-[![HF Space](https://img.shields.io/badge/Demo-HF%20Space-FFD21E?logo=huggingface&logoColor=black)](https://sallsou-nlp-phishing-detection.hf.space)
-[![License](https://img.shields.io/badge/License-MIT-22c55e?logo=opensourceinitiative&logoColor=white)](LICENSE)
+Un faux message de livraison, d'amende ou de banque contient presque toujours un lien. Ce projet lit l'adresse de ce lien, sans l'ouvrir, dit si elle ressemble à du phishing et montre quelles parties l'ont alerté.
 
----
+**[Tester la démo](https://sallsou-nlp-phishing-detection.hf.space)**
 
-Chaque jour, des millions de personnes reçoivent des liens frauduleux par email ou SMS : des URLs conçues pour ressembler à de vrais sites (banques, réseaux sociaux, services en ligne) dans le but de voler des identifiants ou des données personnelles. C'est ce qu'on appelle le **phishing**.
+## Résultats
 
-**PhishGuard** est un outil qui analyse une URL en moins d'une seconde et répond à une question simple : ce lien est-il dangereux ?
+Test sur 133 952 liens collectés entre septembre et décembre 2025, après ceux de l'entraînement, et venant de 90 740 sites que le modèle n'a jamais vus.
 
-Pas besoin de cliquer dessus. L'outil examine uniquement la structure du lien (sa longueur, ses caractères, son domaine, sa profondeur) et donne un verdict avec un niveau de confiance. Aucune connexion externe n'est effectuée.
+| | Phishing bloqué | Liens sains bloqués à tort |
+| --- | --- | --- |
+| Première version du projet (liens de 2020 et avant) | 66 % | 15,8 % |
+| Version actuelle (liens de 2024 et 2025) | 85 % | 1,7 % |
 
-> Essayez la démo : [sallsou-nlp-phishing-detection.hf.space](https://sallsou-nlp-phishing-detection.hf.space)
+La première version annonçait 95 % de réussite. Ce score venait de liens aussi anciens que ceux de l'entraînement, dont 69 % sur des sites déjà vus. Sur du phishing récent, elle manquait beaucoup de liens et classait impots.gouv.fr comme dangereux.
 
----
+## Ce que montre l'application
 
-### Sous le capot
+| Page | Contenu |
+| --- | --- |
+| Vérifier un lien | verdict, risque, site réel et parties du lien qui ont alerté |
+| Vérifier une liste | tous les liens d'un message ou d'un fichier, avec export CSV |
+| Régler l'alerte | effet du seuil sur le phishing bloqué et les fausses alertes, selon votre volume |
+| Ce qui circule | hébergeurs gratuits, marques imitées, fins d'adresse que le filtre rate |
+| Fiabilité | résultats du test, mois par mois |
 
-PhishGuard est un projet de Machine Learning entraîné sur **549 000 URLs réelles** (phishing et légitimes). Il atteint un **F1-Score de 95.5%**, ce qui signifie qu'il détecte correctement 19 liens sur 20, dans les deux sens : sans trop accuser des sites innocents, sans laisser passer des liens dangereux.
+## Méthode
 
----
+1. **Lire l'adresse comme un navigateur.** Dans `https://paypal.com@site.ru`, le vrai site est `site.ru`.
+2. **Reconnaître les adresses officielles.** Une courte liste (`src/url.py`) accepte les sites connus et signale les imitations, par exemple `paypal-verify.tk`.
+3. **Estimer le risque.** Une régression logistique apprend quels fragments de 2 à 5 lettres reviennent dans le phishing, séparément pour le nom du site et pour la suite de l'adresse.
+4. **Choisir le seuil.** Il est réglé sur des sites mis de côté, pour bloquer à tort environ 1 % des liens sains.
+5. **Expliquer.** Le modèle est une somme : l'effet de chaque fragment est réparti sur ses lettres, et le total redonne exactement le risque affiché.
 
-## Table des matières
+### Limites
 
-- [Fonctionnalités](#fonctionnalités)
-- [Pipeline NLP](#pipeline-nlp)
-- [Architecture système](#architecture-système)
-- [Installation](#installation)
-- [Utilisation](#utilisation)
-- [API](#api)
-- [Performances](#performances)
-- [Déploiement](#déploiement)
-- [Stack technique](#stack-technique)
-- [Structure du projet](#structure-du-projet)
-- [Dataset](#dataset)
-- [Contact](#contact)
+- L'outil lit seulement l'adresse. Un site piraté avec une adresse normale lui échappe.
+- La destination d'un lien raccourci (bit.ly, QR code) est inconnue : l'outil le dit et ne tranche pas.
+- Les liens d'entraînement s'arrêtent en septembre 2025. Les méthodes changent, il faut réentraîner le modèle de temps en temps.
+- Le modèle se méfie des sites hébergés gratuitement (pages.dev, github.io) : sur les 126 liens sains de ce type dans le test, 63 % sont bloqués.
+- Peu de sites français dans le test : 322 liens sains en `.fr`.
 
----
+## Données
 
-## Fonctionnalités
+| | |
+| --- | --- |
+| Jeu | [PhreshPhish](https://huggingface.co/datasets/phreshphish/phreshphish), Dalton et al. (2025), [article](https://arxiv.org/abs/2507.10854) |
+| Licence | CC BY 4.0, à utiliser pour la recherche contre le phishing |
+| Version | `eca603e`, fixée dans `src/data.py` |
+| Contenu | 666 315 pages, de juillet 2024 à décembre 2025 |
+| Colonnes lues | `url`, `label`, `date` |
 
-| Fonctionnalité | Description |
-|----------------|-------------|
-| **Analyse autonome** | Basée uniquement sur la chaîne URL, sans appel DNS ni réseau |
-| **Normalisation URL** | Canonicalisation automatique (scheme, trailing slash) pour résultats cohérents |
-| **Seuil optimal** | Threshold calibré sur la validation (0.51) pour maximiser le F1 |
-| **API REST** | Endpoint FastAPI pour intégration programmatique |
-| **Interface mobile** | Dashboard Streamlit mobile-first pour tests manuels |
-| **CI/CD** | Déploiement automatique via GitHub Actions vers HF Space |
+Aucun compte n'est nécessaire. Le jeu complet pèse 36 Go, mais `python -m src.data` ne lit que ces trois colonnes et écrit `data/links.parquet` (26 Mo) en moins d'une minute. Ce fichier contient de vrais liens dangereux : il n'est pas publié dans ce dépôt, et il ne faut pas les ouvrir.
 
----
+Le script ajoute aussi la page d'accueil de chaque site sain. Dans le jeu, 45 % des liens de phishing sont des pages d'accueil, contre 7 % des liens sains, et le modèle se méfiait de toutes les adresses courtes.
 
-## Pipeline NLP
+## Lancer le projet
 
-Diagramme interactif : [Voir sur Excalidraw](https://excalidraw.com/#json=neIVqIaK1OPgjBa4hevYi,ZHXNqRdOpOxseFj2re--qw)
-
-```
-URL saisie
-    │
-    ▼
-_normalize_url()          # Ajout https://, canonicalisation slash final
-    │
-    ├──────────────────────────────────────────┐────────────────────────┐
-    ▼                                          ▼                        ▼
-TF-IDF Mots                          TF-IDF Caractères         Features Lexicales
-bigrammes [1,2]                      4-grammes [2,4]           16 features
-20 000 features                      15 000 features           (longueur, entropie,
-                                                                IP, TLD, sous-domaines…)
-    │                                          │                        │
-    └──────────────────────────────────────────┘────────────────────────┘
-                                    │
-                                    ▼
-                        scipy.sparse.hstack
-                        35 016 features (sparse CSR)
-                                    │
-                                    ▼
-                    CalibratedClassifierCV
-                    LinearSVC (C=0.5, max_iter=2000)
-                    calibration isotonic sur validation
-                                    │
-                              proba_phishing
-                                    │
-                         seuil optimal : 0.51
-                                    │
-                      ┌─────────────┴─────────────┐
-                      ▼                           ▼
-                  PHISHING                    LEGITIME
-```
-
-**Features lexicales extraites :**
-
-| Feature | Description |
-|---------|-------------|
-| `url_length` | Longueur totale de l'URL |
-| `entropy` | Entropie de Shannon (URLs aléatoires ont une entropie élevée) |
-| `has_ip` | Présence d'une adresse IP dans le domaine |
-| `suspicious_tld` | TLD dans une liste noire (.tk, .ml, .ga, .cf…) |
-| `subdomain_count` | Nombre de sous-domaines |
-| `path_depth` | Profondeur du chemin (`/a/b/c` = 3) |
-| `digit_ratio` | Proportion de chiffres dans l'URL |
-| `num_at`, `num_question`, `num_ampersand`, `num_equal` | Caractères spéciaux suspects |
-
----
-
-## Architecture système
-
-Diagramme interactif : [Voir sur Excalidraw](https://excalidraw.com/#json=-lLaTNyKAGgYyJrXUNoeJ,02Jbhm79Op7Z5YtX2vnLBg)
-
-```
-                        ┌─────────────────────────────────┐
-                        │         Utilisateur              │
-                        └──────────────┬──────────────────┘
-                                       │
-                    ┌──────────────────┼──────────────────┐
-                    ▼                                     ▼
-          Streamlit UI :8501                    FastAPI REST :8000
-          (interface mobile)                   /predict  /health
-                    │                                     │
-                    └──────────────┬──────────────────────┘
-                                   ▼
-                        ┌──────────────────┐
-                        │  _normalize_url()│
-                        └────────┬─────────┘
-                                 │
-                        ┌────────▼─────────┐
-                        │ URLFeatureExtract│
-                        │ TF-IDF + Lexical │
-                        └────────┬─────────┘
-                                 │
-                        ┌────────▼─────────┐
-                        │  LinearSVC +     │
-                        │  Calibration     │
-                        │  threshold=0.51  │
-                        └────────┬─────────┘
-                                 │
-                    ┌────────────┴────────────┐
-                    ▼                         ▼
-                PHISHING                  LEGITIME
-
-                        Artefacts partagés (models/)
-                        ├── best_model.pkl      (789 KB)
-                        ├── tfidf_word.pkl      (235 KB)
-                        ├── tfidf_char.pkl      (164 KB)
-                        ├── scaler.pkl
-                        └── threshold.json
-
-              GitHub master ──► GitHub Actions ──► HF Space (Docker)
-```
-
----
-
-## Installation
-
-### Prérequis
-
-- Python 3.11+
-- Compte Kaggle (pour télécharger le dataset)
-- Docker (optionnel, pour la prod)
-
-### Étapes
+Python 3.11. Le modèle entraîné est dans le dépôt :
 
 ```bash
-# Cloner
-git clone https://github.com/Souley225/NLP_Phishing_detection_Project.git
-cd NLP_Phishing_detection_Project
-
-# Environnement virtuel
-python -m venv .venv
-source .venv/bin/activate       # Linux/Mac
-.venv\Scripts\activate          # Windows
-
-# Dépendances production
 pip install -r requirements.txt
+streamlit run app.py          # interface
+uvicorn src.api:app           # API, documentation sur http://localhost:8000/docs
+```
 
-# Dépendances dev (tests, MLflow, Optuna…)
+Pour tout refaire :
+
+```bash
 pip install -r requirements-dev.txt
-
-# Configuration Kaggle
-# Créer ~/.kaggle/kaggle.json avec {"username": "...", "key": "..."}
+python -m src.data            # télécharge et prépare les liens
+python -m src.train           # entraîne, teste, écrit models/ et reports/ (2 à 4 minutes)
+pytest
 ```
 
----
-
-## Utilisation
-
-### Téléchargement et préparation des données
+L'entraînement a été fait sur Kaggle, puis refait sur un ordinateur portable : les résultats diffèrent de moins de 0,1 point.
 
 ```bash
-python src/data/download_data.py     # Télécharge depuis Kaggle
-python src/data/make_dataset.py      # Découpe train/val/test
-```
-
-### Réentraînement complet
-
-```bash
-python scripts/train_for_deploy.py
-```
-
-Ce script :
-1. Charge `configs/config.yaml` et `configs/model/default.yaml` sans Hydra
-2. Extrait les 35 016 features (TF-IDF word + char + lexicales)
-3. Entraîne `LinearSVC` enveloppé dans `CalibratedClassifierCV`
-4. Recherche le seuil optimal sur la validation
-5. Sauvegarde tous les artefacts dans `models/`
-
-### Lancer les services
-
-```bash
-# API FastAPI
-uvicorn src.serving.api:app --port 8000
-
-# Interface Streamlit
-streamlit run src/ui/app.py --server.port 8501
-
-# Docker (API + UI ensemble)
-docker compose up --build
-```
-
-### Tests
-
-```bash
-pytest tests/ -v
-pytest tests/ --cov=src --cov-report=html
-```
-
----
-
-## API
-
-Base URL : `http://localhost:8000`
-
-### Endpoints
-
-| Méthode | Endpoint | Description |
-|---------|----------|-------------|
-| GET | `/health` | Vérification de l'état du service |
-| POST | `/predict` | Prédiction sur une URL |
-| GET | `/docs` | Documentation Swagger interactive |
-
-### Exemple
-
-```bash
-curl -X POST http://localhost:8000/predict \
-  -H "Content-Type: application/json" \
+curl -X POST localhost:8000/predict -H "Content-Type: application/json" \
   -d '{"url": "http://paypal-verify.tk/account/confirm"}'
 ```
 
-**Réponse :**
-```json
-{
-  "url": "https://paypal-verify.tk/account/confirm",
-  "prediction": 1,
-  "label": "phishing",
-  "proba_phishing": 0.97,
-  "proba_legitimate": 0.03
-}
-```
+| Fichier | Rôle |
+| --- | --- |
+| `app.py` | interface Streamlit |
+| `src/url.py` | lecture des adresses, sites officiels, imitations |
+| `src/data.py` | téléchargement et préparation des liens |
+| `src/model.py` | modèle et explications |
+| `src/train.py` | entraînement, puis test |
+| `src/evaluate.py` | test seul, sans réentraîner (30 secondes) |
+| `src/api.py` | API FastAPI |
 
----
-
-## Performances
-
-Évaluées sur le jeu de test (20% du dataset, 109 807 URLs), seuil calibré à **0.51** :
-
-| Métrique | Score |
-|----------|-------|
-| **F1-Score** | **95.5%** |
-| **Précision** (phishing) | **96.7%** |
-| **Rappel** (phishing) | **94.3%** |
-| Amélioration vs baseline | +2.85 pts F1 |
-
-**Comparaison des approches testées :**
-
-| Modèle | Features | F1 | Notes |
-|--------|----------|----|-------|
-| LogisticRegression | 8k | 92.6% | Baseline |
-| RandomForest 300 arbres | 80k | N/A | OOM : matrice 355k x 80k trop dense |
-| **LinearSVC + CalibratedCV** | **35k** | **95.5%** | Actuel, efficace sur sparse |
-
-**Latence (CPU, sans GPU) :**
-- 1 URL : < 5 ms
-- 1 000 URLs en batch : < 500 ms
-
-> Le modèle analyse uniquement la syntaxe de l'URL. Des patterns de contournement (URLs légitimes avec beaucoup de paramètres, nouveaux TLDs) restent des limites connues du jeu de données Kaggle utilisé.
-
----
-
-## Déploiement
-
-### Docker local
-
-```bash
-docker compose up --build
-# API  → http://localhost:8000
-# UI   → http://localhost:8501
-```
-
-### Hugging Face Space (production)
-
-Le déploiement est entièrement automatisé via **GitHub Actions** :
-
-```
-git push origin master
-    │
-    ▼
-.github/workflows/  ──►  huggingface_hub.upload_folder()
-                              │
-                              ▼
-                    HF Space (Docker SDK)
-                    https://sallsou-nlp-phishing-detection.hf.space
-```
-
-Le workflow push le code source ET les artefacts `models/*.pkl` + `models/threshold.json` vers le Space. Le Dockerfile reconstruit l'image à chaque push.
-
-Pour déclencher manuellement un redéploiement des artefacts après réentraînement :
-
-```bash
-python scripts/upload_to_hf.py   # ou via GitHub Actions "Run workflow"
-```
-
----
-
-## Stack technique
-
-| Catégorie | Technologies |
-|-----------|--------------|
-| **ML/NLP** | scikit-learn, LinearSVC, CalibratedClassifierCV, TF-IDF, scipy.sparse |
-| **Feature engineering** | tldextract, numpy, pandas |
-| **API** | FastAPI, Uvicorn, Pydantic |
-| **UI** | Streamlit (mobile-first) |
-| **DevOps** | Docker, Docker Compose, GitHub Actions, HF Space |
-| **Config** | Hydra (expérimentation), YAML natif (déploiement) |
-| **Qualité** | pytest, ruff |
-
----
-
-## Structure du projet
-
-```
-.
-├── configs/
-│   ├── config.yaml            # Config principale (features, paths, data)
-│   ├── model/default.yaml     # LinearSVC params
-│   └── train/default.yaml     # Seed, epochs
-├── models/                    # Artefacts entraînés
-│   ├── best_model.pkl         # CalibratedClassifierCV(LinearSVC)
-│   ├── tfidf_word.pkl         # Vectorizer mots (20k bigrammes)
-│   ├── tfidf_char.pkl         # Vectorizer chars (15k 4-grammes)
-│   ├── scaler.pkl             # StandardScaler (features lexicales)
-│   └── threshold.json         # Seuil optimal { "threshold": 0.51, "f1": 0.955 }
-├── scripts/
-│   ├── train_for_deploy.py    # Réentraînement sans MLflow/Hydra
-│   └── e2e_test_deployed.py   # Tests E2E sur le Space déployé
-├── src/
-│   ├── data/                  # Acquisition et split des données
-│   ├── features/              # URLFeatureExtractor (TF-IDF + lexical)
-│   ├── models/                # Entraînement, évaluation (avec MLflow/Optuna)
-│   ├── serving/               # API FastAPI
-│   ├── ui/                    # Interface Streamlit
-│   └── utils/                 # io_utils, metrics, logging
-├── tests/                     # Tests unitaires
-├── Dockerfile
-├── docker-compose.yml
-├── requirements.txt           # Dépendances production
-├── requirements-dev.txt       # Dépendances dev (MLflow, Optuna, pytest…)
-└── Makefile
-```
-
----
-
-## Dataset
-
-Source : [Kaggle — Phishing Site URLs](https://www.kaggle.com/datasets/taruntiwarihp/phishing-site-urls) (taruntiwarihp)
-
-| Statistique | Valeur |
-|-------------|--------|
-| Total URLs | 549 346 |
-| Phishing | ~274 000 (50%) |
-| Légitimes | ~275 000 (50%) |
-| Train | 355 036 |
-| Validation | 50 719 |
-| Test | 109 807 (20%) |
-
----
-
-## Contact
-
-**Souleymane Sall**
-
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-souleymanes--sall-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/souleymanes-sall/)
-[![GitHub](https://img.shields.io/badge/GitHub-Souley225-181717?logo=github&logoColor=white)](https://github.com/Souley225)
-[![Email](https://img.shields.io/badge/Email-sallsouleymane2207%40gmail.com-EA4335?logo=gmail&logoColor=white)](mailto:sallsouleymane2207@gmail.com)
-
----
-
-## Ressources
-
-**Dataset**
-- [Phishing Site URLs sur Kaggle](https://www.kaggle.com/datasets/taruntiwarihp/phishing-site-urls)
-
-**Articles de référence**
-- [BERT for Phishing Detection](https://www.sciencedirect.com/science/article/pii/S1877050921014368)
-- [URL-based Features for Phishing Detection](https://pmc.ncbi.nlm.nih.gov/articles/PMC8935623/)
-- [Hybrid NLP Approach](https://www.mdpi.com/2079-9292/11/22/3647)
-
-**Documentation**
-- [FastAPI](https://fastapi.tiangolo.com/)
-- [scikit-learn — LinearSVC](https://scikit-learn.org/stable/modules/generated/sklearn.svm.LinearSVC.html)
-- [scikit-learn — CalibratedClassifierCV](https://scikit-learn.org/stable/modules/generated/sklearn.calibration.CalibratedClassifierCV.html)
-- [Streamlit](https://docs.streamlit.io/)
-
----
-
-*Dernière mise à jour : avril 2026*
+Le code est sous licence [MIT](LICENSE).

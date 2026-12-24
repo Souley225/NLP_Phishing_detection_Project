@@ -1,0 +1,274 @@
+{
+  "train_links": 529114,
+  "test_links": 133952,
+  "test_sites": 90740,
+  "test_from": "2025-09-08",
+  "test_to": "2025-12-16",
+  "auc": 0.9797,
+  "threshold": 0.5903,
+  "caught": 0.8544,
+  "caught_or_doubtful": 0.8751,
+  "false_alarms": 0.0171,
+  "false_alarms_home_pages": 0.0177,
+  "false_alarms_french_links": 0.0248,
+  "french_links": 322,
+  "phishing_links": 72547,
+  "phishing_sites": 57792,
+  "free_hosting": 11917,
+  "free_hosting_healthy": 126,
+  "free_hosting_false_alarms": 0.6349,
+  "curve": [
+    {
+      "threshold": 0.1,
+      "caught": 0.9655,
+      "false_alarms": 0.1701
+    },
+    {
+      "threshold": 0.2,
+      "caught": 0.9409,
+      "false_alarms": 0.085
+    },
+    {
+      "threshold": 0.3,
+      "caught": 0.9184,
+      "false_alarms": 0.052
+    },
+    {
+      "threshold": 0.4,
+      "caught": 0.897,
+      "false_alarms": 0.0339
+    },
+    {
+      "threshold": 0.5,
+      "caught": 0.875,
+      "false_alarms": 0.0239
+    },
+    {
+      "threshold": 0.5903,
+      "caught": 0.8544,
+      "false_alarms": 0.0171
+    },
+    {
+      "threshold": 0.6,
+      "caught": 0.8525,
+      "false_alarms": 0.0165
+    },
+    {
+      "threshold": 0.7,
+      "caught": 0.8282,
+      "false_alarms": 0.0111
+    },
+    {
+      "threshold": 0.8,
+      "caught": 0.7994,
+      "false_alarms": 0.0072
+    },
+    {
+      "threshold": 0.9,
+      "caught": 0.7507,
+      "false_alarms": 0.0041
+    },
+    {
+      "threshold": 0.95,
+      "caught": 0.6983,
+      "false_alarms": 0.0024
+    },
+    {
+      "threshold": 0.98,
+      "caught": 0.618,
+      "false_alarms": 0.0014
+    },
+    {
+      "threshold": 0.99,
+      "caught": 0.5475,
+      "false_alarms": 0.0009
+    }
+  ],
+  "months": [
+    {
+      "name": "2025-10",
+      "links": 51054,
+      "caught": 0.8547
+    },
+    {
+      "name": "2025-11",
+      "links": 18438,
+      "caught": 0.8707
+    },
+    {
+      "name": "2025-09",
+      "links": 3055,
+      "caught": 0.7493
+    }
+  ],
+  "months_healthy": [
+    {
+      "name": "2025-10",
+      "links": 41231,
+      "caught": 0.0168
+    },
+    {
+      "name": "2025-09",
+      "links": 18151,
+      "caught": 0.0156
+    },
+    {
+      "name": "2025-11",
+      "links": 1442,
+      "caught": 0.0166
+    },
+    {
+      "name": "2025-12",
+      "links": 581,
+      "caught": 0.0929
+    }
+  ],
+  "hosting": [
+    {
+      "name": "pages.dev",
+      "links": 9348,
+      "caught": 1.0
+    },
+    {
+      "name": "vercel.app",
+      "links": 770,
+      "caught": 1.0
+    },
+    {
+      "name": "netlify.app",
+      "links": 448,
+      "caught": 1.0
+    },
+    {
+      "name": "blogspot.com",
+      "links": 343,
+      "caught": 0.9913
+    },
+    {
+      "name": "github.io",
+      "links": 298,
+      "caught": 0.9799
+    },
+    {
+      "name": "weebly.com",
+      "links": 199,
+      "caught": 0.995
+    },
+    {
+      "name": "webflow.io",
+      "links": 112,
+      "caught": 1.0
+    },
+    {
+      "name": "framer.app",
+      "links": 110,
+      "caught": 1.0
+    }
+  ],
+  "brands": [
+    {
+      "name": "facebook",
+      "links": 238,
+      "caught": 1.0
+    },
+    {
+      "name": "paypal",
+      "links": 132,
+      "caught": 1.0
+    },
+    {
+      "name": "instagram",
+      "links": 103,
+      "caught": 1.0
+    },
+    {
+      "name": "google",
+      "links": 73,
+      "caught": 1.0
+    },
+    {
+      "name": "whatsapp",
+      "links": 66,
+      "caught": 1.0
+    },
+    {
+      "name": "netflix",
+      "links": 41,
+      "caught": 1.0
+    },
+    {
+      "name": "amazon",
+      "links": 33,
+      "caught": 1.0
+    },
+    {
+      "name": "ebay",
+      "links": 22,
+      "caught": 1.0
+    }
+  ],
+  "endings": [
+    {
+      "name": ".com",
+      "links": 14600,
+      "caught": 0.6001
+    },
+    {
+      "name": ".dev",
+      "links": 9536,
+      "caught": 0.9995
+    },
+    {
+      "name": ".shop",
+      "links": 4277,
+      "caught": 0.9995
+    },
+    {
+      "name": ".info",
+      "links": 3078,
+      "caught": 0.8418
+    },
+    {
+      "name": ".de",
+      "links": 2412,
+      "caught": 0.4138
+    },
+    {
+      "name": ".cfd",
+      "links": 2227,
+      "caught": 1.0
+    },
+    {
+      "name": ".top",
+      "links": 1813,
+      "caught": 0.9983
+    },
+    {
+      "name": ".app",
+      "links": 1752,
+      "caught": 0.9777
+    },
+    {
+      "name": ".cc",
+      "links": 1667,
+      "caught": 0.9592
+    },
+    {
+      "name": ".xyz",
+      "links": 1343,
+      "caught": 0.9866
+    }
+  ],
+  "pages": [
+    {
+      "name": "Page précise",
+      "links": 38931,
+      "caught": 0.9035
+    },
+    {
+      "name": "Page d'accueil",
+      "links": 33616,
+      "caught": 0.7975
+    }
+  ]
+}

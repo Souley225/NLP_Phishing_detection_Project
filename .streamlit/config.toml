@@ -1,14 +1,17 @@
 [theme]
 base = "light"
-primaryColor = "#8A1C1C"
-backgroundColor = "#FAF8F5"
-secondaryBackgroundColor = "#FFFFFF"
-textColor = "#111111"
-borderColor = "#D8D3CA"
+primaryColor = "#D7141A"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EEEFF1"
+textColor = "#101114"
+borderColor = "#CDD0D5"
 baseRadius = "none"
-showWidgetBorder = true
-font = "Outfit:https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap"
-headingFont = "Playfair Display:https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap"
+font = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&display=swap"
+headingFont = "IBM Plex Sans Condensed:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap"
+codeFont = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap"
 
 [client]
 toolbarMode = "viewer"
+
+[server]
+maxUploadSize = 5

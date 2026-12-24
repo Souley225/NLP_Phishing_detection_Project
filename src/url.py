@@ -56,6 +56,36 @@ OTHER_OFFICIAL = {
     "youtube.com",
 }
 
+OFFICIAL = OTHER_OFFICIAL | {f"{name}.{end}" for name, ends in BRANDS.items() for end in ends}
+
+# Marques qui possèdent leur propre terminaison : blog.google, mabanque.bnpparibas.
+OWN_ENDINGS = ("bnpparibas", "google", "microsoft")
+
+# Adresses nationales absentes de BRANDS (google.co.za, amazon.in) : ni officielles d'office,
+# ni imitations. Le modèle décide.
+NATIONAL = re.compile(r"(^|\.)(amazon|ebay|google)\.(com?\.)?[a-z]{2}$")
+
+# Services où l'on met un site en ligne gratuitement, sous le nom du service.
+FREE_HOSTING = (
+    "blogspot.com",
+    "duckdns.org",
+    "firebaseapp.com",
+    "framer.app",
+    "github.io",
+    "godaddysites.com",
+    "netlify.app",
+    "pages.dev",
+    "r2.dev",
+    "trycloudflare.com",
+    "vercel.app",
+    "web.app",
+    "webflow.io",
+    "weebly.com",
+    "wixsite.com",
+    "wordpress.com",
+    "workers.dev",
+)
+
 # Sur ces sites, n'importe qui peut publier une page ou une redirection.
 USER_CONTENT = (
     "docs.google.com",
@@ -116,8 +146,10 @@ def is_official(host: str, rest: str) -> bool:
         return False
     if belongs_to(host, "google.com") and rest.startswith("/url"):  # redirection ouverte
         return False
-    domains = OTHER_OFFICIAL | {f"{name}.{end}" for name, ends in BRANDS.items() for end in ends}
-    return any(belongs_to(host, domain) for domain in domains)
+    if host.rsplit(".", 1)[-1] in OWN_ENDINGS:
+        return True
+    labels = host.split(".")
+    return any(".".join(labels[start:]) in OFFICIAL for start in range(len(labels)))
 
 
 def is_shortened(host: str) -> bool:
@@ -126,8 +158,26 @@ def is_shortened(host: str) -> bool:
 
 def imitated_brand(host: str) -> str | None:
     """Marque citée dans le nom du site alors que le site ne lui appartient pas."""
+    if NATIONAL.search(host) or belongs_to(host, "github.io") or is_official(host, ""):
+        return None
     # « gouv.ci » est un État, « impots-gouv.info » une imitation.
     for name in re.split(r"[.-]", re.sub(r"(^|\.)gouv\.", ".", host)):
         if name in BRANDS and not any(belongs_to(host, f"{name}.{e}") for e in BRANDS[name]):
             return name
     return None
+
+
+def free_hosting(host: str) -> str | None:
+    """Service gratuit qui héberge le site, s'il fait partie de la liste."""
+    return next((site for site in FREE_HOSTING if belongs_to(host, site)), None)
+
+
+def find_links(text: str) -> list[str]:
+    """Liens d'un message ou d'un fichier, sans doublon. Accepte hxxp:// et site[.]com."""
+    text = text.replace("[.]", ".").replace("[:]", ":")
+    found = re.findall(r"(?:h(?:tt|xx)ps?://|www\.)[^\s<>\"',;]+", text, flags=re.IGNORECASE)
+    # Un fichier peut contenir une adresse nue par ligne ou par colonne.
+    for word in re.split(r"[\s,;\"'<>]+", text):
+        if re.fullmatch(r"(?:[a-z0-9-]+\.)+[a-z]{2,}(?:/\S*)?", word, flags=re.IGNORECASE):
+            found.append(word)
+    return list(dict.fromkeys(link.rstrip(".)!?]") for link in found))

@@ -27,6 +27,16 @@ def test_known_links(model, url, label):
     assert model.check(url).label == label
 
 
+def test_a_list_gives_the_same_verdicts_as_single_links(model):
+    urls = ["http://paypal-verify.tk/confirm", "impots.gouv.fr", "https://bit.ly/3x", "deux mots"]
+    table = model.check_all(urls)
+    assert len(table) == 3
+    for row in table.itertuples():
+        single = model.check(row.url)
+        assert (single.label, single.risk) == (row.label, pytest.approx(row.risk))
+    assert model.check_all([]).empty
+
+
 @pytest.mark.parametrize("url", ["http://amaz0n-security.info/update/Account", "lemonde.fr"])
 def test_letter_weights_add_up_to_the_risk(model, url):
     verdict = model.check(url)

@@ -107,20 +107,46 @@ class PhishingModel:
             path[-2] += path[-1]
         return np.concatenate([site[1:-1], path[:-1]])
 
+    def labels(self, links: pd.DataFrame, risk: npt.NDArray[np.float64]) -> list[str]:
+        """Verdict de chaque lien, dans la même règle que is_flagged."""
+        flagged = is_flagged(links, risk, self.threshold)
+        labels = []
+        for host, rest, value, flag in zip(
+            links["host"], links["rest"], risk, flagged, strict=True
+        ):
+            if is_official(host, rest):
+                labels.append("officiel")
+            elif is_shortened(host):
+                labels.append("raccourci")
+            elif flag:
+                labels.append("phishing")
+            else:
+                labels.append("douteux" if value >= 0.5 else "rien à signaler")
+        return labels
+
     def check(self, url: str) -> Verdict:
         host, rest = split_url(url)
         link = pd.DataFrame({"host": [host], "rest": [rest]})
         risk = self.risk(link)
-        if is_official(host, rest):
-            label = "officiel"
-        elif is_shortened(host):
-            label = "raccourci"
-        elif is_flagged(link, risk, self.threshold)[0]:
-            label = "phishing"
-        else:
-            label = "douteux" if risk[0] >= 0.5 else "rien à signaler"
+        label = self.labels(link, risk)[0]
         weights = self.letter_weights(host, rest)
         return Verdict(host, rest, float(risk[0]), label, imitated_brand(host), weights)
+
+    def check_all(self, urls: list[str]) -> pd.DataFrame:
+        """Une ligne par lien lisible : url, host, rest, risk, label, brand."""
+        rows = []
+        for url in urls:
+            try:
+                rows.append((url, *split_url(url)))
+            except ValueError:
+                continue
+        links = pd.DataFrame(rows, columns=["url", "host", "rest"])
+        if links.empty:
+            return links
+        risk = self.risk(links)
+        return links.assign(
+            risk=risk, label=self.labels(links, risk), brand=links["host"].map(imitated_brand)
+        )
 
     def save(self, path: str = MODEL) -> None:
         for vectorizer in self.vectorizers:

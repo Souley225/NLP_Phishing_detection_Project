@@ -8,12 +8,22 @@ Un faux message de livraison, d'amende ou de banque contient presque toujours un
 
 Test sur 133 952 liens collectés entre septembre et décembre 2025, après ceux de l'entraînement, et venant de 90 740 sites que le modèle n'a jamais vus.
 
-| | Phishing bloqué | Sites sains bloqués à tort |
+| | Phishing bloqué | Liens sains bloqués à tort |
 | --- | --- | --- |
 | Première version du projet (liens de 2020 et avant) | 66 % | 15,8 % |
-| Version actuelle (liens de 2024 et 2025) | 85 % | 1,8 % |
+| Version actuelle (liens de 2024 et 2025) | 85 % | 1,7 % |
 
 La première version annonçait 95 % de réussite. Ce score venait de liens aussi anciens que ceux de l'entraînement, dont 69 % sur des sites déjà vus. Sur du phishing récent, elle manquait beaucoup de liens et classait impots.gouv.fr comme dangereux.
+
+## Ce que montre l'application
+
+| Page | Contenu |
+| --- | --- |
+| Vérifier un lien | verdict, risque, site réel et parties du lien qui ont alerté |
+| Vérifier une liste | tous les liens d'un message ou d'un fichier, avec export CSV |
+| Régler l'alerte | effet du seuil sur le phishing bloqué et les fausses alertes, selon votre volume |
+| Ce qui circule | hébergeurs gratuits, marques imitées, fins d'adresse que le filtre rate |
+| Fiabilité | résultats du test, mois par mois |
 
 ## Méthode
 
@@ -28,7 +38,8 @@ La première version annonçait 95 % de réussite. Ce score venait de liens auss
 - L'outil lit seulement l'adresse. Un site piraté avec une adresse normale lui échappe.
 - La destination d'un lien raccourci (bit.ly, QR code) est inconnue : l'outil le dit et ne tranche pas.
 - Les liens d'entraînement s'arrêtent en septembre 2025. Les méthodes changent, il faut réentraîner le modèle de temps en temps.
-- Peu de sites français dans le test : 322 sites sains.
+- Le modèle se méfie des sites hébergés gratuitement (pages.dev, github.io) : sur les 126 liens sains de ce type dans le test, 63 % sont bloqués.
+- Peu de sites français dans le test : 322 liens sains en `.fr`.
 
 ## Données
 
@@ -76,7 +87,8 @@ curl -X POST localhost:8000/predict -H "Content-Type: application/json" \
 | `src/url.py` | lecture des adresses, sites officiels, imitations |
 | `src/data.py` | téléchargement et préparation des liens |
 | `src/model.py` | modèle et explications |
-| `src/train.py` | entraînement et test |
+| `src/train.py` | entraînement, puis test |
+| `src/evaluate.py` | test seul, sans réentraîner (30 secondes) |
 | `src/api.py` | API FastAPI |
 
 Le code est sous licence [MIT](LICENSE).

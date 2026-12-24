@@ -1,32 +1,10 @@
-# NLP_phishing_detection_Project — dépendances de production
-# Auteur: Souleymane Sall
-
-# ML
-scikit-learn==1.5.2
-numpy==1.26.4
-pandas==2.2.3
-scipy==1.14.1
-joblib==1.4.2
-
-# NLP
-nltk==3.9.1
-
-# Configuration
-hydra-core==1.3.2
-omegaconf==2.3.0
-pyyaml==6.0.2
-
-# API
-fastapi==0.115.0
-uvicorn[standard]==0.31.0
-pydantic==2.9.2
-python-multipart==0.0.12
-httpx==0.27.2
-
-# Interface
-streamlit==1.39.0
-requests==2.32.3
-
-# Utilitaires
-python-dotenv==1.0.1
-tqdm==4.66.5
+# Interface et API. Versions fixées : le modèle enregistré dépend de scikit-learn.
+fastapi==0.128.0
+joblib==1.5.3
+numpy==2.3.5
+pandas==2.3.3
+plotly==6.5.0
+scikit-learn==1.7.2
+scipy==1.16.3
+streamlit==1.52.2
+uvicorn==0.40.0

@@ -1,0 +1,14 @@
+[theme]
+base = "light"
+primaryColor = "#8A1C1C"
+backgroundColor = "#FAF8F5"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#111111"
+borderColor = "#D8D3CA"
+baseRadius = "none"
+showWidgetBorder = true
+font = "Outfit:https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap"
+headingFont = "Playfair Display:https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap"
+
+[client]
+toolbarMode = "viewer"
